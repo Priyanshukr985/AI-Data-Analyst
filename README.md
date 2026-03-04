@@ -81,37 +81,10 @@ Direct script run (if you extend `main.py` with CLI later):
 uv run python main.py
 ```
 
-### Switching Models
-Edit `main.py`:
-```python
-model = OllamaLLM(model="qwen2.5-coder:7b", temperature=0)
-```
-If you use DeepSeek-R1 models and see long delays, they generate hidden reasoning. Mitigations:
-- Add: "Do not use <think> tags." to system prompt
-- Strip with regex: `re.sub(r"<think>.*?</think>", "", raw, flags=re.DOTALL)`
-- Prefer a non-reasoning coder model for performance
 
-### Validating Generated SQL (Optional)
-Before execution you can add a lightweight validator:
-```python
-if not sql_query.lower().startswith("select"):
-    raise ValueError("Only SELECT queries are allowed.")
-```
-Add more guards (block DROP/DELETE/UPDATE) for safety.
 
-## Performance Tips
-- Use smaller local models (`qwen2.5-coder:7b`) for snappy responses
-- Keep `temperature=0` for deterministic output
-- Cache schema: avoid recomputing `extract_schema` each call
-- (Advanced) Stream model output and stop at first semicolon `;` if the model over-explains
 
-## Troubleshooting
-| Issue | Cause | Fix |
-|-------|-------|-----|
-| Long response time | Reasoning model generating chains | Switch to coder model |
-| SQL errors (no such column) | Model hallucinated | Strengthen prompt, show schema clearly |
-| Empty results | Query valid but data missing | Inspect `amazon.db` contents |
-| Ollama connection error | Service not running | Run `ollama serve` or open app |
+
 
 ## Roadmap / Ideas
 - Streamlit frontend (`frontend.py`) to ask questions interactively
